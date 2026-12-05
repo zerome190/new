@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PASTE MONETAG OR VERIFICATION META TAG HERE -->
+  <title>MediaVault — Instant Video Access</title>
+
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #0f172a;
+      --bg-elevated: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --blue: #0284c7;
+      --gold: #facc15;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(239, 68, 68, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(79, 70, 229, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(2, 132, 199, 0.09), transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(9, 13, 22, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--indigo));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+      transition: transform 0.25s ease;
+    }
+
+    .brand:hover .brand-logo {
+      transform: rotate(-5deg) scale(1.06);
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+    }
+
+    .stat-pill.highlight-views {
+      background: rgba(2, 132, 199, 0.14);
+      border-color: rgba(56, 189, 248, 0.34);
+      color: #bae6fd;
+    }
+
+    .stat-pill.highlight-unlocks {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(74, 222, 128, 0.34);
+      color: #bbf7d0;
+    }
+
+    button,
+    a.btn-link {
+      position: relative;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.18s ease, background 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active,
+    a.btn-link:active {
+      transform: scale(0.96);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #ef4444, #e11d48);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-red:hover {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.38);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-indigo:hover {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 24px auto 0;
+      padding: 0 20px 44px;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+      animation: fadeSlideUp 0.28s ease both;
+    }
+
+    /* Ad Slots */
+    .ad-slot-box {
+      width: 100%;
+      margin: 14px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .ad-slot-box:empty {
+      display: none;
+      margin: 0;
+    }
+
+    .ad-slot-box iframe {
+      border: 0;
+      display: block;
+      max-width: 100%;
+    }
+
+    .ad-slot-desktop {
+      display: flex;
+    }
+
+    .ad-slot-mobile {
+      display: none;
+    }
+
+    .native-ad-wrap {
+      width: 100%;
+      margin: 24px auto 18px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .native-ad-wrap:empty {
+      display: none;
+    }
+
+    .vault-layout-split {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .vault-main-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vault-side-rail {
+      width: 168px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vault-side-rail:empty {
+      display: none;
+    }
+
+    @media (max-width: 1120px) {
+      .vault-side-rail {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .ad-slot-desktop {
+        display: none;
+      }
+      .ad-slot-mobile {
+        display: flex;
+      }
+    }
+
+    /* Welcome Popup */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(2, 6, 15, 0.8);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .welcome-overlay.open {
+      display: flex;
+      animation: fadeOverlay 0.22s ease both;
+    }
+
+    .welcome-popup {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(239, 68, 68, 0.22), transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(79, 70, 229, 0.25), transparent 50%),
+        linear-gradient(165deg, #131c31 0%, #0b101d 100%);
+      border: 1px solid rgba(165, 180, 252, 0.28);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.68);
+      animation: popupSpring 0.35s ease both;
+      text-align: center;
+    }
+
+    .welcome-wave {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(79, 70, 229, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #a5b4fc;
+      background: rgba(79, 70, 229, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .welcome-popup-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .welcome-popup-title span {
+      background: linear-gradient(90deg, #f87171, #fb923c, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-copy-en {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .welcome-copy-si {
+      font-size: 12.5px;
+      color: #fde68a;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+    }
+
+    .welcome-popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .welcome-x-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .welcome-x-btn:hover {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fff;
+    }
+
+    /* Post Unlock Step-by-Step Popup Modal */
+    .unlock-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: rgba(2, 6, 15, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .unlock-modal-overlay.open {
+      display: flex;
+      animation: fadeOverlay 0.22s ease both;
+    }
+
+    .unlock-modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px 20px 22px;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(239, 68, 68, 0.2), transparent 44%),
+        radial-gradient(circle at 10% 90%, rgba(79, 70, 229, 0.24), transparent 48%),
+        linear-gradient(165deg, #131c31 0%, #0a0f1c 100%);
+      border: 1px solid rgba(165, 180, 252, 0.28);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      animation: popupSpring 0.32s ease both;
+    }
+
+    .unlock-modal-head {
+      padding-right: 36px;
+      margin-bottom: 12px;
+    }
+
+    .unlock-modal-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a5b4fc;
+      background: rgba(79, 70, 229, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .unlock-modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #f8fafc;
+    }
+
+    .guide-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .guide-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .guide-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .guide-num {
+      flex-shrink: 0;
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* Vault Banner */
+    .vault-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(125deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.75));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .vault-banner h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #f8fafc, #cbd5e1, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .vault-banner p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .banner-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 360px;
+    }
+
+    .search-box input {
+      padding-right: 36px;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-size: 12px;
+      display: none;
+    }
+
+    .clear-search-btn.visible {
+      display: inline-flex;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    select {
+      width: auto;
+      min-width: 165px;
+      cursor: pointer;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ef4444, #e11d48);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+    }
+
+    /* Post Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+    }
+
+    .post-card {
+      position: relative;
+      background: linear-gradient(180deg, #141b2d 0%, #0d121f 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.54);
+    }
+
+    .thumb-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .post-card:hover .thumb-box img {
+      transform: scale(1.03);
+    }
+
+    .thumb-hover-cta {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .post-card:hover .thumb-hover-cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .trending-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .no-thumb {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .post-content {
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .badge-group {
+      background: rgba(79, 70, 229, 0.22);
+      color: #a5b4fc;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .post-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .rate-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .star-pill {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      color: #fef08a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .post-footer {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .post-footer .btn-red {
+      flex: 1;
+      min-width: 135px;
+    }
+
+    /* Pagination */
+    .pagination-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .pagination-wrap.show {
+      display: flex;
+    }
+
+    .pagination-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .page-num-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 13px;
+      background: #141927;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .page-num-btn.active {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #ffffff;
+    }
+
+    .page-num-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .page-ellipsis {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    /* Skeleton Loader */
+    .skeleton-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+      background-size: 200% 100%;
+      animation: shimmerAnim 1.3s infinite linear;
+    }
+
+    .skel-thumb {
+      height: 220px;
+      width: 100%;
+    }
+
+    .skel-body {
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .skel-line {
+      height: 14px;
+      border-radius: 6px;
+    }
+
+    .skel-line.short {
+      width: 60%;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--bg-card);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+
+    /* Watch Card */
+    .watch-card {
+      max-width: 560px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #111827 0%, #0b1120 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .reopen-popup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      margin-bottom: 14px;
+    }
+
+    .warning-banner {
+      background: rgba(127, 29, 29, 0.45);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .warning-banner.show {
+      display: block;
+    }
+
+    .watch-hero-wrap {
+      position: relative;
+      margin-bottom: 16px;
+      cursor: zoom-in;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #070b14;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .watch-hero-img {
+      width: 100%;
+      max-height: 460px;
+      background: #070b14;
+      object-fit: contain;
+      display: block;
+    }
+
+    .zoom-hint-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .watch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .watch-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .metrics-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .metric-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .step-badge {
+      background: rgba(79, 70, 229, 0.2);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      color: #c7d2fe;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rating-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rating-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .rating-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .stars-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .star-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #64748b;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .star-btn:hover,
+    .star-btn.preview,
+    .star-btn.active {
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.42);
+    }
+
+    .step-progress-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #22c55e, #4ade80);
+      transition: width 0.32s ease;
+    }
+
+    .unlock-steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-btn {
+      width: 100%;
+      min-height: 44px;
+      justify-content: center;
+      padding: 11px 12px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .step-btn.waiting {
+      background: linear-gradient(135deg, #d97706, #b45309);
+    }
+
+    .step-btn.completed {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .unlock-final-btn {
+      width: 100%;
+      min-height: 48px;
+      justify-content: center;
+      padding: 14px 16px;
+      background: #1e293b;
+      color: #64748b;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+
+    .unlock-final-btn.ready {
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.42);
+    }
+
+    .unlock-sub {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    .unlocked-next-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(79, 70, 229, 0.16));
+      border: 1px solid rgba(74, 222, 128, 0.42);
+    }
+
+    .unlocked-next-banner.show {
+      display: block;
+    }
+
+    .unlocked-next-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #bbf7d0;
+      margin-bottom: 4px;
+    }
+
+    .unlocked-next-sub {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .related-wrap {
+      max-width: 560px;
+      margin: 22px auto 0;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .related-wrap.highlighted {
+      border-color: rgba(74, 222, 128, 0.55);
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.18);
+    }
+
+    .related-heading {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #f8fafc;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .related-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .related-thumb {
+      height: 140px;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .related-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .related-body {
+      padding: 11px 13px;
+    }
+
+    .related-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Lightbox */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 15, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #070b14;
+    }
+
+    .lightbox-close-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-size: 18px;
+      z-index: 101;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.92);
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .site-footer a {
+      color: #93c5fd;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 110;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 14px 36px;
+        margin-top: 16px;
+      }
+      .unlock-steps {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-left {
+        width: 100%;
+      }
+      .search-box {
+        max-width: none;
+        width: 100%;
+      }
+      #sortSelect {
+        flex: 1;
+      }
+      .tabs {
+        width: 100%;
+      }
+      .tabs .tab-btn {
+        flex: 1;
+      }
+      .watch-card {
+        padding: 18px 15px;
+      }
+      .post-footer button {
+        width: 100%;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popupSpring {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shimmerAnim {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    /* Keep the legacy unlock dialog hidden; retained only for JS compatibility. */
+    #unlockModalOverlay { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+  </style>
+
+</head>
+<body>
+  <!-- Front Welcome Popup -->
+  <div id="welcomePopupOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomePopupTitle">
+    <div class="welcome-popup">
+      <button type="button" id="closeWelcomePopupBtn" class="welcome-x-btn" title="Close welcome popup">✕</button>
+      <div class="welcome-wave">👋</div>
+      <div class="welcome-badge">VIDEO VAULT • INSTANT ACCESS</div>
+      <h2 id="welcomePopupTitle" class="welcome-popup-title">Welcome! <span>සාදරයෙන් පිළිගන්නවා!</span></h2>
+      <p class="welcome-copy-en">
+        Explore trending posts, watch videos directly, rate your favorites, and join our Telegram group!
+      </p>
+      <div class="welcome-copy-si">
+        Trending posts බලන්න, videos කෙළින්ම නරඹන්න, තරු (★) rate කරන්න — අලුත්ම updates සඳහා අපේ <strong>Hodamaewa</strong> Telegram group එකටත් join වෙන්න!
+      </div>
+      <div class="welcome-popup-actions">
+        <button type="button" id="enterVaultBtn" class="btn-red">🔥 Enter Vault</button>
+        <a id="welcomeTelegramLink" class="btn-link btn-indigo" href="https://t.me/Hodamaewa" target="_blank" rel="noopener noreferrer">📣 Join Hodamaewa</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden legacy unlock container: retained so existing frontend JavaScript can initialize safely. -->
+  <div id="unlockModalOverlay" class="unlock-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle" style="display:none!important">
+    <div id="unlockModalBox" class="unlock-modal-box">
+      <button type="button" id="closeUnlockModalBtn" class="welcome-x-btn" title="Close">✕</button>
+      <div id="unlockModalContent"></div>
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand" id="brandHomeBtn">
+        <div class="brand-logo">MV</div>
+        <div class="brand-title">Media<span>Vault</span></div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="stat-pill">Posts: <strong id="videoCount">0</strong></div>
+        <div class="stat-pill highlight-views">👁 Views: <strong id="navTotalViews">0</strong></div>
+        <div class="stat-pill highlight-unlocks">🔓 Unlocks: <strong id="navTotalUnlocks">0</strong></div>
+        <button id="navHomeBtn" class="btn-ghost">Home</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- PAGE 1: HOME / VAULT VIEW -->
+    <section id="viewHome" class="page-view active">
+      <div class="vault-banner">
+        <div>
+          <h1>Video Vault & Instant Delivery</h1>
+          <p>Browse posts and watch available videos directly.</p>
+        </div>
+        <div class="banner-stats">
+          <div class="stat-pill highlight-views">👁 Total Views: <strong id="totalViewsStat">0</strong></div>
+          <div class="stat-pill highlight-unlocks">🔓 Total Unlocks: <strong id="totalUnlocksStat">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Top Banner Slot (468x60) -->
+      <div id="adSlotTopDesktop" class="ad-slot-box ad-slot-desktop"></div>
+
+      <!-- Mobile Banner Slot (320x50) -->
+      <div id="adSlotTopMobile" class="ad-slot-box ad-slot-mobile"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search video posts by title..." />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search">✕</button>
+          </div>
+          <select id="sortSelect" aria-label="Sort posts">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="most_views">Most Viewed</option>
+            <option value="most_unlocked">Most Unlocked</option>
+            <option value="top_rated">Top Rated (★)</option>
+            <option value="az">Title (A - Z)</option>
+          </select>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all">All Posts</button>
+          <button class="tab-btn" data-filter="trending">🔥 Trending</button>
+          <button class="tab-btn" data-filter="group">Group Sync</button>
+        </div>
+      </div>
+
+      <div class="vault-layout-split">
+        <div class="vault-main-col">
+          <div id="videoGrid" class="grid"></div>
+
+          <!-- Numbered Pagination Bar -->
+          <div id="paginationWrap" class="pagination-wrap">
+            <div id="paginationMeta" class="pagination-meta"></div>
+            <div id="paginationBar" class="pagination-bar" role="navigation" aria-label="Pagination"></div>
+          </div>
+
+          <!-- Native Banner Below Grid -->
+          <div id="adSlotNative" class="native-ad-wrap">
+            <!-- PASTE NATIVE BANNER AD CODE HERE -->
+          </div>
+        </div>
+
+        <!-- Desktop Sticky Side Rail (160x600 & 160x300) -->
+        <aside id="adSlotSideRail" class="vault-side-rail" aria-label="Sponsored sidebar">
+          <!-- PASTE 160x600 / 160x300 SIDEBAR AD CODE HERE -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAGE 2: POST VIEW + UNLOCK POPUP + RATING + SUGGESTED POSTS -->
+    <section id="viewWatch" class="page-view">
+      <div style="max-width: 560px; margin: 0 auto 14px;">
+        <button id="backFromWatchBtn" class="btn-ghost">← Back to Vault</button>
+      </div>
+      <div id="watchCard" class="watch-card">Loading post...</div>
+
+      <!-- Watch Page Banner Slot (300x250) -->
+      <div id="adSlotWatchBottom" class="ad-slot-box" style="margin-top: 20px;">
+        <!-- PASTE 300x250 WATCH PAGE BANNER AD CODE HERE -->
+      </div>
+
+      <div id="relatedSection" class="related-wrap" style="display: none;">
+        <h3 id="relatedHeading" class="related-heading">More Videos Like This</h3>
+        <div id="relatedGrid" class="related-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="lightboxModal" class="lightbox-modal" aria-hidden="true">
+    <button type="button" id="lightboxCloseBtn" class="lightbox-close-btn" title="Close preview">✕</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Fullscreen preview" />
+  </div>
+
+  <footer class="site-footer">
+    <div>MediaVault • Instant Video Unlock</div>
+    <div style="margin-top: 6px;">
+      <a href="#home">Vault</a> •
+      <a id="footerTelegramLink" href="https://t.me/Hodamaewa" target="_blank" rel="noopener noreferrer">Hodamaewa Group</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. CONFIGURATION
+    // =========================================================
+    const DB_URL = "https://hodama-ewa-default-rtdb.firebaseio.com";
+    const BOT_USERNAME = "NOTIFYPhotohub_BOT";
+    const TELEGRAM_GROUP_URL = "https://t.me/Hodamaewa";
+
+    const CLICK_AD_URL = "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6";
+    const CLICK_AD_COOLDOWN_MS = 6000;
+
+    const MIN_AD_STAY_SECONDS = 5;
+    const TOTAL_UNLOCK_STEPS = 6;
+    const POSTS_PER_PAGE = 12;
+
+    const DEFAULT_AD_LINKS = [
+      "https://auctionr.org/4/4a71586998cdd454531c2572c4b944b6",
+      "https://asiafilm.org/4/c01fb21e767d69cb0e7b3de36d80f422",
+      "https://asiafilm.org/4/7d57dfa78084d05338da347b633828fe",
+      "https://uplcm.com/4/12250079",
+      "https://uplcm.com/4/10303491",
+      "https://uplcm.com/4/12109270"
+    ];
+    // =========================================================
+
+    const cleanBotUsername = BOT_USERNAME.replace(/^@+/, "").trim();
+    document.getElementById("welcomeTelegramLink").href = TELEGRAM_GROUP_URL;
+    document.getElementById("footerTelegramLink").href = TELEGRAM_GROUP_URL;
+
+    function mountIsolatedBanner(containerId, key, width, height, scriptSrc) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = "";
+
+      const iframe = document.createElement("iframe");
+      iframe.width = String(width);
+      iframe.height = String(height);
+      iframe.scrolling = "no";
+      iframe.setAttribute("frameborder", "0");
+      iframe.setAttribute("marginwidth", "0");
+      iframe.setAttribute("marginheight", "0");
+      iframe.style.width = width + "px";
+      iframe.style.height = height + "px";
+      iframe.style.maxWidth = "100%";
+
+      const safeKey = String(key).replace(/[^a-zA-Z0-9_-]/g, "");
+      const safeSrc = String(scriptSrc).replace(/"/g, "&quot;");
+      iframe.srcdoc = `<!DOCTYPE html><html><head><style>body{margin:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;}</style></head><body><script>atOptions={'key':'${safeKey}','format':'iframe','height':${Number(height)},'width':${Number(width)},'params':{}};<\/script><script data-cfasync="false" src="${safeSrc}"><\/script></body></html>`;
+
+      wrap.appendChild(iframe);
+    }
+
+    function initBanners() {
+      mountIsolatedBanner(
+        "adSlotTopDesktop",
+        "e6b25263b68de593186caa5ab3bcf0ec",
+        468,
+        60,
+        "https://dcengg.org/22/e6b25263b68de593186caa5ab3bcf0ec"
+      );
+      mountIsolatedBanner(
+        "adSlotTopMobile",
+        "350c4cff10d0f04a13cdb31d50637012",
+        320,
+        50,
+        "https://dcengg.org/22/350c4cff10d0f04a13cdb31d50637012"
+      );
+    }
+
+    function createEmptyStepArray(val) {
+      return Array.from({ length: TOTAL_UNLOCK_STEPS }, () => val);
+    }
+
+    let allVideos = [];
+    let hasLoadedOnce = false;
+    let currentFilter = "all";
+    let currentSort = "newest";
+    let currentPage = 1;
+    let activeWatchId = "";
+    let unlockState = createEmptyStepArray(false);
+    let adLeftAtMs = createEmptyStepArray(0);
+    let stepAwaitingReturn = createEmptyStepArray(false);
+    let earlyReturnData = null;
+    let currentPostUnlockPlan = null;
+    let unlockCountedForPost = false;
+    let postJustUnlocked = false;
+    let scrollToSuggestedOnReturn = false;
+    let unlockPopupDismissedForPost = "";
+    let ratingSubmitting = false;
+    let watchRenderToken = 0;
+    let countdownInterval = null;
+
+    const viewHome = document.getElementById("viewHome");
+    const viewWatch = document.getElementById("viewWatch");
+    const welcomePopupOverlay = document.getElementById("welcomePopupOverlay");
+    const closeWelcomePopupBtn = document.getElementById("closeWelcomePopupBtn");
+    const enterVaultBtn = document.getElementById("enterVaultBtn");
+    const unlockModalOverlay = document.getElementById("unlockModalOverlay");
+    const closeUnlockModalBtn = document.getElementById("closeUnlockModalBtn");
+    const unlockModalContent = document.getElementById("unlockModalContent");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const videoGrid = document.getElementById("videoGrid");
+    const paginationWrap = document.getElementById("paginationWrap");
+    const paginationMeta = document.getElementById("paginationMeta");
+    const paginationBar = document.getElementById("paginationBar");
+    const videoCount = document.getElementById("videoCount");
+    const navTotalViews = document.getElementById("navTotalViews");
+    const navTotalUnlocks = document.getElementById("navTotalUnlocks");
+    const totalViewsStat = document.getElementById("totalViewsStat");
+    const totalUnlocksStat = document.getElementById("totalUnlocksStat");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const sortSelect = document.getElementById("sortSelect");
+    const watchCard = document.getElementById("watchCard");
+    const relatedSection = document.getElementById("relatedSection");
+    const relatedHeading = document.getElementById("relatedHeading");
+    const relatedGrid = document.getElementById("relatedGrid");
+    const lightboxModal = document.getElementById("lightboxModal");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
+    const toastEl = document.getElementById("toast");
+
+    let welcomeDismissedInCurrentHomeSession = false;
+
+    function isDbConfigured() {
+      return Boolean(DB_URL && /^https?:\/\//i.test(DB_URL.trim()));
+    }
+
+    function getCleanDbUrl() {
+      return DB_URL.trim().replace(/\/+$/, "");
+    }
+
+    function dismissWelcomePopup() {
+      welcomePopupOverlay.classList.remove("open");
+      welcomeDismissedInCurrentHomeSession = true;
+    }
+
+    function maybeShowWelcomePopup() {
+      const hash = window.location.hash || "#home";
+      if (hash.startsWith("#watch=")) return;
+      if (welcomeDismissedInCurrentHomeSession) return;
+      setTimeout(() => {
+        if ((window.location.hash || "#home") === "#home" && !welcomeDismissedInCurrentHomeSession) {
+          welcomePopupOverlay.classList.add("open");
+        }
+      }, 150);
+    }
+
+    closeWelcomePopupBtn.addEventListener("click", dismissWelcomePopup);
+    enterVaultBtn.addEventListener("click", dismissWelcomePopup);
+    welcomePopupOverlay.addEventListener("click", (e) => {
+      if (e.target === welcomePopupOverlay) dismissWelcomePopup();
+    });
+
+    function openUnlockPopup() {
+      if (!activeWatchId) return;
+      unlockModalOverlay.classList.add("open");
+    }
+
+    function closeUnlockPopup() {
+      unlockModalOverlay.classList.remove("open");
+      if (activeWatchId) {
+        unlockPopupDismissedForPost = activeWatchId;
+      }
+    }
+
+    closeUnlockModalBtn.addEventListener("click", closeUnlockPopup);
+    unlockModalOverlay.addEventListener("click", (e) => {
+      if (e.target === unlockModalOverlay) closeUnlockPopup();
+    });
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function openLightbox(src, altText = "Fullscreen preview") {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = altText;
+      lightboxModal.classList.add("open");
+      lightboxModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.remove("open");
+      lightboxModal.setAttribute("aria-hidden", "true");
+      lightboxImg.removeAttribute("src");
+    }
+
+    lightboxCloseBtn.addEventListener("click", closeLightbox);
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (lightboxModal.classList.contains("open")) closeLightbox();
+        else if (welcomePopupOverlay.classList.contains("open")) dismissWelcomePopup();
+      }
+    });
+
+    function navigateTo(hash) {
+      window.location.hash = hash;
+    }
+
+    function getWatchUrl(key) {
+      const base = window.location.href.split("#")[0];
+      return `${base}#watch=${encodeURIComponent(key)}`;
+    }
+
+    function getTelegramBotTarget(item) {
+      if (item.bot_link && /^https?:\/\//i.test(item.bot_link)) {
+        return item.bot_link.trim();
+      }
+      if (item.file_unique_id) {
+        return `https://t.me/${cleanBotUsername}?start=vid_${encodeURIComponent(item.file_unique_id)}`;
+      }
+      if (item.video_url && /^https?:\/\//i.test(item.video_url)) {
+        return item.video_url.trim();
+      }
+      return `https://t.me/${cleanBotUsername}`;
+    }
+
+    function isTrendingPost(item) {
+      const score = Number(item.unlocked || 0) * 2 + Number(item.views || 0);
+      return score >= 15;
+    }
+
+    function getUnlockRateText(item) {
+      const views = Number(item.views || 0);
+      const unlocks = Number(item.unlocked || 0);
+      if (views <= 0) return "0% rate";
+      const pct = Math.min(100, Math.round((unlocks / views) * 100));
+      return `${pct}% rate`;
+    }
+
+    function getAverageRating(item) {
+      const sum = Number(item.ratingSum || 0);
+      const count = Number(item.ratingCount || 0);
+      if (count <= 0) return { avg: 0, count: 0, text: "No ratings yet" };
+      const avg = Number((sum / count).toFixed(1));
+      return { avg, count, text: `${avg.toFixed(1)} (${count})` };
+    }
+
+    function getSavedUserRating(postId) {
+      try {
+        const val = Number(localStorage.getItem(`mv_rated_${postId}`) || 0);
+        return val >= 1 && val <= 5 ? val : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveUserRating(postId, starVal) {
+      try {
+        localStorage.setItem(`mv_rated_${postId}`, String(starVal));
+      } catch {}
+    }
+
+    async function submitPostRating(postId, starVal) {
+      if (!postId || starVal < 1 || starVal > 5 || ratingSubmitting || !isDbConfigured()) return;
+      ratingSubmitting = true;
+
+      try {
+        const item = allVideos.find((v) => v._key === postId);
+        const prevUserStar = getSavedUserRating(postId);
+        let nextSum = Number(item?.ratingSum || 0);
+        let nextCount = Number(item?.ratingCount || 0);
+
+        if (prevUserStar >= 1 && prevUserStar <= 5 && nextCount > 0) {
+          nextSum = Math.max(0, nextSum - prevUserStar + starVal);
+        } else {
+          nextSum += starVal;
+          nextCount += 1;
+        }
+
+        const res = await fetch(`${getCleanDbUrl()}/videos/${encodeURIComponent(postId)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ratingSum: nextSum, ratingCount: nextCount })
+        });
+
+        if (res.ok) {
+          saveUserRating(postId, starVal);
+          if (item) {
+            item.ratingSum = nextSum;
+            item.ratingCount = nextCount;
+          }
+          renderRatingWidget(postId);
+          renderHomeGrid();
+          showToast(`Rated ${starVal} ★! • තරු ${starVal}ක් ලබා දුන්නා`);
+        } else {
+          showToast("Rating failed");
+        }
+      } catch (e) {
+        console.error("Rating error:", e);
+        showToast("Rating error");
+      } finally {
+        ratingSubmitting = false;
+      }
+    }
+
+    function paintStars(activeCount, isPreview = false) {
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`rateStar${i}`);
+        if (!btn) continue;
+        btn.classList.remove("active", "preview");
+        if (i <= activeCount) {
+          btn.classList.add(isPreview ? "preview" : "active");
+        }
+      }
+    }
+
+    function renderRatingWidget(postId) {
+      const item = allVideos.find((v) => v._key === postId);
+      if (!item) return;
+      const ratingInfo = getAverageRating(item);
+      const userStar = getSavedUserRating(postId);
+
+      const pillVal = document.getElementById("ratingMetricVal");
+      const statusText = document.getElementById("ratingStatusText");
+      if (pillVal) {
+        pillVal.textContent = ratingInfo.count > 0
+          ? `${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})`
+          : "New";
+      }
+      if (statusText) {
+        statusText.textContent = userStar > 0
+          ? `Your rating: ${userStar} ★ • Average: ${ratingInfo.text}`
+          : `Tap a star to rate • Average: ${ratingInfo.text}`;
+      }
+      paintStars(userStar, false);
+    }
+
+    function updateGlobalStats() {
+      const viewsSum = allVideos.reduce((acc, v) => acc + Number(v.views || 0), 0);
+      const unlocksSum = allVideos.reduce((acc, v) => acc + Number(v.unlocked || 0), 0);
+      videoCount.textContent = allVideos.length;
+      if (navTotalViews) navTotalViews.textContent = viewsSum;
+      if (navTotalUnlocks) navTotalUnlocks.textContent = unlocksSum;
+      if (totalViewsStat) totalViewsStat.textContent = viewsSum;
+      if (totalUnlocksStat) totalUnlocksStat.textContent = unlocksSum;
+    }
+
+    function renderSkeletonGrid() {
+      paginationWrap.classList.remove("show");
+      videoGrid.innerHTML = Array.from({ length: 6 })
+        .map(() => `
+          <div class="skeleton-card">
+            <div class="skel-thumb shimmer"></div>
+            <div class="skel-body">
+              <div class="skel-line shimmer"></div>
+              <div class="skel-line short shimmer"></div>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function getDefaultStepLabels() {
+      return Array.from({ length: TOTAL_UNLOCK_STEPS }, (_, i) => `Unlock ${i + 1}`);
+    }
+
+    function buildUnlockPlan(item) {
+      return {
+        labels: getDefaultStepLabels(),
+        links: [...DEFAULT_AD_LINKS],
+        title: item.title || "this video"
+      };
+    }
+
+    async function incrementFirebaseMetric(postId, field) {
+      if (!isDbConfigured()) return;
+      try {
+        const item = allVideos.find((v) => v._key === postId);
+        const currentVal = Number(item?.[field] || 0);
+        const nextVal = currentVal + 1;
+        await fetch(`${getCleanDbUrl()}/videos/${encodeURIComponent(postId)}/${field}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextVal)
+        });
+        if (item) item[field] = nextVal;
+        updateGlobalStats();
+      } catch (e) {
+        console.error("Metric update warning:", e);
+      }
+    }
+
+    function renderWarningBanner() {
+      const banner = document.getElementById("earlyReturnBanner");
+      if (!banner) return;
+      if (earlyReturnData) {
+        const s = earlyReturnData.elapsedSec;
+        banner.innerHTML = `
+          <div>⚠️ ඔබ ඉක්මනින් නැවත පැමිණ ඇත (තත්පර ${s}ක් පමණි). විවෘත වන පිටුවේ අවම වශයෙන් <strong>තත්පර ${MIN_AD_STAY_SECONDS}ක්</strong> රැඳී සිට නැවත එන්න! කරුණාකර button එක නැවත click කරන්න.</div>
+        `;
+        banner.classList.add("show");
+      } else {
+        banner.innerHTML = "";
+        banner.classList.remove("show");
+      }
+    }
+
+    function updateProgressUI() {
+      const doneCount = unlockState.filter(Boolean).length;
+      const pct = Math.round((doneCount / TOTAL_UNLOCK_STEPS) * 100);
+      const countLabel = document.getElementById("stepProgressText");
+      const barEl = document.getElementById("stepProgressBar");
+      const inlineCount = document.getElementById("inlineStepStatus");
+      if (countLabel) countLabel.textContent = `ප්‍රගතිය: ${doneCount} / ${TOTAL_UNLOCK_STEPS} පියවර`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (inlineCount) inlineCount.textContent = `${doneCount} / ${TOTAL_UNLOCK_STEPS} Steps Done`;
+    }
+
+    function getRemainingSeconds(idx) {
+      if (!stepAwaitingReturn[idx] || !adLeftAtMs[idx]) return MIN_AD_STAY_SECONDS;
+      const elapsed = Math.floor((Date.now() - adLeftAtMs[idx]) / 1000);
+      return Math.max(0, MIN_AD_STAY_SECONDS - elapsed);
+    }
+
+    function showUnlockedSuggestionsState() {
+      postJustUnlocked = true;
+      const banner = document.getElementById("unlockedNextBanner");
+      if (banner) banner.classList.add("show");
+      renderRelatedPosts(activeWatchId, true);
+    }
+
+    function updateUnlockButtonsUI(botTargetUrl) {
+      renderWarningBanner();
+      updateProgressUI();
+
+      const finalBtn = document.getElementById("finalUnlockBtn");
+      const statusSub = document.getElementById("unlockStatusSub");
+      const labels = currentPostUnlockPlan?.labels || getDefaultStepLabels();
+
+      for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+        const b = document.getElementById(`stepBtn${idx}`);
+        if (!b) continue;
+        b.classList.remove("waiting", "completed");
+
+        if (unlockState[idx]) {
+          b.classList.add("completed");
+          b.textContent = `✓ ${labels[idx]}`;
+        } else if (stepAwaitingReturn[idx]) {
+          const rem = getRemainingSeconds(idx);
+          b.classList.add("waiting");
+          b.textContent = rem > 0
+            ? `⏳ තත්පර ${rem}ක් රැඳී සිටින්න`
+            : `✅ සූදානම්! දැන් නැවත එන්න`;
+        } else {
+          b.textContent = `▷ ${labels[idx]}`;
+        }
+      }
+
+      const allComplete = unlockState.every(Boolean);
+      if (finalBtn) {
+        if (allComplete) {
+          finalBtn.disabled = false;
+          finalBtn.classList.add("ready");
+          finalBtn.textContent = "🔓 Unlock file";
+          if (statusSub) {
+            statusSub.innerHTML = `
+              <div>පියවර ${TOTAL_UNLOCK_STEPS}ම සම්පූර්ණයි! දැන් <strong>Unlock file</strong> click කර Telegram bot හරහා වීඩියෝව ලබා ගන්න.</div>
+            `;
+          }
+        } else {
+          finalBtn.disabled = true;
+          finalBtn.classList.remove("ready");
+          finalBtn.textContent = "🔒 Unlock file";
+          if (statusSub) {
+            statusSub.innerHTML = `
+              <div>සෑම පියවරක්ම අලුත් tab එකක විවෘත වේ. අවම වශයෙන් <strong>තත්පර ${MIN_AD_STAY_SECONDS}ක්</strong> එහි රැඳී සිට නැවත මෙම පිටුවට එන්න.</div>
+            `;
+          }
+        }
+      }
+
+      if (finalBtn && allComplete && !finalBtn.dataset.bound) {
+        finalBtn.dataset.bound = "true";
+        finalBtn.addEventListener("click", () => {
+          if (!unlockState.every(Boolean)) return;
+          if (!unlockCountedForPost) {
+            unlockCountedForPost = true;
+            incrementFirebaseMetric(activeWatchId, "unlocked");
+            const el = document.getElementById("unlockedMetricVal");
+            if (el) el.textContent = String(Number(el.textContent || 0) + 1);
+          }
+          scrollToSuggestedOnReturn = true;
+          showUnlockedSuggestionsState();
+          closeUnlockPopup();
+          window.open(botTargetUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+    }
+
+    function startCountdownLoop(botTargetUrl) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (!activeWatchId || !stepAwaitingReturn.some(Boolean)) return;
+        updateUnlockButtonsUI(botTargetUrl);
+      }, 500);
+    }
+
+    function handleUserReturnFromAd() {
+      const item = allVideos.find((v) => v._key === activeWatchId);
+      if (!item) return;
+      const botTargetUrl = getTelegramBotTarget(item);
+      const now = Date.now();
+      let changed = false;
+
+      for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+        if (!stepAwaitingReturn[idx] || unlockState[idx]) continue;
+        stepAwaitingReturn[idx] = false;
+        changed = true;
+
+        const elapsedSec = Math.max(0, Math.floor((now - (adLeftAtMs[idx] || now)) / 1000));
+        if (elapsedSec >= MIN_AD_STAY_SECONDS) {
+          unlockState[idx] = true;
+          earlyReturnData = null;
+          showToast(`පියවර ${idx + 1} සම්පූර්ණයි (${elapsedSec}s)`);
+        } else {
+          earlyReturnData = { elapsedSec };
+        }
+      }
+
+      if (changed) {
+        updateUnlockButtonsUI(botTargetUrl);
+      }
+
+      if (scrollToSuggestedOnReturn && activeWatchId) {
+        scrollToSuggestedOnReturn = false;
+        showUnlockedSuggestionsState();
+        setTimeout(() => {
+          const sec = document.getElementById("relatedSection");
+          if (sec && sec.style.display !== "none") {
+            sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }, 180);
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        const now = Date.now();
+        for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+          if (stepAwaitingReturn[idx] && !unlockState[idx]) {
+            adLeftAtMs[idx] = now;
+          }
+        }
+      } else {
+        handleUserReturnFromAd();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      handleUserReturnFromAd();
+    });
+
+    function getSuggestedPostsFor(currentItem) {
+      const candidates = allVideos.filter((v) => v._key !== currentItem._key);
+      const words = (currentItem.title || "")
+        .toLowerCase()
+        .split(/[^a-z0-9඀-෿]+/i)
+        .filter((w) => w.length >= 3);
+
+      return candidates
+        .map((v) => {
+          const vTitle = (v.title || "").toLowerCase();
+          let matchScore = 0;
+          words.forEach((w) => {
+            if (vTitle.includes(w)) matchScore += 10;
+          });
+          const popScore = Number(v.unlocked || 0) * 2 + Number(v.views || 0);
+          return { item: v, score: matchScore + Math.min(popScore, 20) };
+        })
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return (b.item.created_at || 0) - (a.item.created_at || 0);
+        })
+        .slice(0, 4)
+        .map((entry) => entry.item);
+    }
+
+    function renderRelatedPosts(currentPostId, highlightUnlocked = false) {
+      const currentItem = allVideos.find((v) => v._key === currentPostId);
+      if (!currentItem) {
+        relatedSection.style.display = "none";
+        return;
+      }
+
+      const suggestions = getSuggestedPostsFor(currentItem);
+      if (!suggestions.length) {
+        relatedSection.style.display = "none";
+        return;
+      }
+
+      relatedSection.style.display = "block";
+      if (postJustUnlocked || highlightUnlocked) {
+        relatedHeading.textContent = "✨ Unlocked! Suggested Next Posts For You";
+        relatedSection.classList.add("highlighted");
+      } else {
+        relatedHeading.textContent = "More Videos Like This";
+        relatedSection.classList.remove("highlighted");
+      }
+
+      relatedGrid.innerHTML = "";
+
+      suggestions.forEach((rel) => {
+        const card = document.createElement("div");
+        card.className = "related-card";
+        card.innerHTML = `
+          <div class="related-thumb">
+            ${rel.thumb_url
+              ? `<img src="${escapeHtml(rel.thumb_url)}" alt="${escapeHtml(rel.title || "Video")}" loading="lazy" />`
+              : `<div class="no-thumb">No Thumbnail</div>`}
+          </div>
+          <div class="related-body">
+            <div class="related-title">${escapeHtml(rel.title || "Untitled Video")}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => navigateTo(`#watch=${encodeURIComponent(rel._key)}`));
+        relatedGrid.appendChild(card);
+      });
+    }
+
+    function mountUnlockPopup(item, botTargetUrl) {
+      const stepButtonsHtml = Array.from({ length: TOTAL_UNLOCK_STEPS }, (_, idx) =>
+        `<button id="stepBtn${idx}" class="step-btn">▷ ${escapeHtml(currentPostUnlockPlan.labels[idx])}</button>`
+      ).join("");
+
+      unlockModalContent.innerHTML = `
+        <div class="unlock-modal-head">
+          <div class="unlock-modal-tag">පියවරෙන් පියවර UNLOCK කරන ආකාරය</div>
+          <h2 id="unlockModalTitle" class="unlock-modal-title">${escapeHtml(item.title || "Unlock Video")}</h2>
+        </div>
+
+        <div class="guide-box">
+          <div class="guide-box-title">📋 කළ යුතු පියවර:</div>
+          <ul class="guide-list">
+            <li><span class="guide-num">Step 1</span><span><strong>Unlock 1</strong> button එක click කරන්න. අලුත් tab එකක විවෘත වන පිටුවේ අවම වශයෙන් <strong>තත්පර 5ක්</strong> රැඳී සිට නැවත මෙම පිටුවට එන්න.</span></li>
+            <li><span class="guide-num">Step 2</span><span>ඒ ආකාරයටම <strong>Unlock 2</strong> සිට <strong>Unlock 6</strong> දක්වා සියලුම පියවර පිළිවෙළින් සම්පූර්ණ කරන්න.</span></li>
+            <li><span class="guide-num">Step 3</span><span>පියවර 6ම <strong>✓</strong> ලකුණු වූ පසු පහළ ඇති <strong>🔓 Unlock file</strong> button එක click කර Telegram bot හරහා වීඩියෝව ලබා ගන්න!</span></li>
+          </ul>
+        </div>
+
+        <div id="earlyReturnBanner" class="warning-banner"></div>
+
+        <div class="step-progress-header">
+          <span id="stepProgressText">ප්‍රගතිය: 0 / ${TOTAL_UNLOCK_STEPS} පියවර</span>
+          <span>අවම තත්පර ${MIN_AD_STAY_SECONDS} / පියවර</span>
+        </div>
+        <div class="progress-track">
+          <div id="stepProgressBar" class="progress-bar"></div>
+        </div>
+
+        <div class="unlock-steps">
+          ${stepButtonsHtml}
+        </div>
+
+        <button id="finalUnlockBtn" class="unlock-final-btn" disabled>🔒 Unlock file</button>
+        <div id="unlockStatusSub" class="unlock-sub"></div>
+      `;
+
+      for (let idx = 0; idx < TOTAL_UNLOCK_STEPS; idx++) {
+        const btn = document.getElementById(`stepBtn${idx}`);
+        btn.addEventListener("click", () => {
+          if (unlockState[idx]) return;
+          const rawUrl = (currentPostUnlockPlan.links[idx] || DEFAULT_AD_LINKS[idx] || "").trim();
+          const adUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "about:blank";
+          earlyReturnData = null;
+          adLeftAtMs[idx] = Date.now();
+          stepAwaitingReturn[idx] = true;
+          updateUnlockButtonsUI(botTargetUrl);
+          startCountdownLoop(botTargetUrl);
+          window.open(adUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      updateUnlockButtonsUI(botTargetUrl);
+    }
+
+    async function renderWatchView(postId, isNewVisit = false) {
+      const myToken = ++watchRenderToken;
+      const item = allVideos.find((v) => v._key === postId);
+      if (!item) {
+        relatedSection.style.display = "none";
+        watchCard.innerHTML = `
+          <p style="color:#94a3b8; margin-bottom:14px;">Post not found or still loading...</p>
+          <button class="btn-red" onclick="window.location.hash='#home'">Go to Vault</button>
+        `;
+        return;
+      }
+
+      if (isNewVisit) {
+        unlockState = createEmptyStepArray(false);
+        adLeftAtMs = createEmptyStepArray(0);
+        stepAwaitingReturn = createEmptyStepArray(false);
+        earlyReturnData = null;
+        unlockCountedForPost = false;
+        postJustUnlocked = false;
+        scrollToSuggestedOnReturn = false;
+        unlockPopupDismissedForPost = "";
+        currentPostUnlockPlan = buildUnlockPlan(item);
+        incrementFirebaseMetric(postId, "views");
+      } else if (!currentPostUnlockPlan) {
+        currentPostUnlockPlan = buildUnlockPlan(item);
+      }
+
+      if (myToken !== watchRenderToken || activeWatchId !== postId) {
+        return;
+      }
+
+      document.title = `${item.title || "Unlock Video"} — MediaVault`;
+      const unlockedCount = Number(item.unlocked || 0);
+      const viewsCount = Number(item.views || 0);
+      const ratingInfo = getAverageRating(item);
+      const userStar = getSavedUserRating(postId);
+      const botTargetUrl = getTelegramBotTarget(item);
+
+      const starButtonsHtml = Array.from({ length: 5 }, (_, i) => {
+        const s = i + 1;
+        return `<button type="button" id="rateStar${s}" class="star-btn ${s <= userStar ? "active" : ""}" data-star="${s}" title="Rate ${s} star${s > 1 ? "s" : ""}">★</button>`;
+      }).join("");
+
+      watchCard.innerHTML = `
+        ${item.thumb_url
+          ? `<div id="watchHeroWrap" class="watch-hero-wrap" title="Click to view full image">
+               <img class="watch-hero-img" src="${escapeHtml(item.thumb_url)}" alt="${escapeHtml(item.title || "Thumbnail")}" />
+               <span class="zoom-hint-pill">🔍 Fullscreen</span>
+             </div>`
+          : ""}
+        <div class="watch-header">
+          <h1 class="watch-title">${escapeHtml(item.title || "Untitled Video")}</h1>
+          <button id="sharePostBtn" class="btn-ghost" title="Copy Share Link">⤴ Share</button>
+        </div>
+
+        <div class="metrics-row">
+          <span class="metric-pill">⭐ <strong id="ratingMetricVal">${ratingInfo.count > 0 ? `${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})` : "New"}</strong></span>
+          <span class="metric-pill">👁 <strong id="viewsMetricVal">${viewsCount}</strong> views</span>
+        </div>
+
+        ${item.video_url && /^https?:\/\//i.test(item.video_url)
+          ? `<div class="video-player-wrap" style="margin:16px 0;">
+               <video controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:14px;background:#000;">
+                 <source src="${escapeHtml(item.video_url)}">
+                 Your browser does not support HTML5 video.
+               </video>
+             </div>`
+          : `<div class="warning-banner show" style="display:block;margin:16px 0;">
+               මේ post එකට direct video URL එකක් database එකේ නැහැ. Telegram bot එකේ තියෙන file එක ලබාගන්න පහළ button එක භාවිතා කරන්න.
+             </div>
+             <a class="btn-link btn-indigo" href="${escapeHtml(botTargetUrl)}" target="_blank" rel="noopener noreferrer">▶ Open Video in Telegram</a>`}
+
+        <div class="rating-box">
+          <div>
+            <div class="rating-label">Rate this post • Post එකට rate කරන්න</div>
+            <div id="ratingStatusText" class="rating-sub">${userStar > 0 ? `Your rating: ${userStar} ★ • Average: ${ratingInfo.text}` : `Tap a star to rate • Average: ${ratingInfo.text}`}</div>
+          </div>
+          <div id="starsGroup" class="stars-group">${starButtonsHtml}</div>
+        </div>
+
+        <div id="unlockedNextBanner" class="unlocked-next-banner ${postJustUnlocked ? "show" : ""}">
+          <div class="unlocked-next-title">🎉 Video Unlocked! Want more like this?</div>
+          <div class="unlocked-next-sub">
+            Your video link opened! Check out the <strong>suggested posts</strong> below to unlock another one next.
+            <div style="color:#fde68a; margin-top:3px;">වීඩියෝව unlock වුණා! ඊළඟට තවත් post එකක් බලන්න පහළ තියෙන <strong>suggested posts</strong> තෝරන්න.</div>
+          </div>
+          <button type="button" id="jumpSuggestedBtn" class="btn-indigo">👇 View Suggested Posts</button>
+        </div>
+      `;
+
+      renderRelatedPosts(postId, false);
+
+      document.getElementById("jumpSuggestedBtn")?.addEventListener("click", () => {
+        relatedSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      const starsGroup = document.getElementById("starsGroup");
+      if (starsGroup) {
+        starsGroup.addEventListener("mouseleave", () => {
+          paintStars(getSavedUserRating(postId), false);
+        });
+        for (let s = 1; s <= 5; s++) {
+          const starBtn = document.getElementById(`rateStar${s}`);
+          if (!starBtn) continue;
+          starBtn.addEventListener("mouseenter", () => paintStars(s, true));
+          starBtn.addEventListener("click", () => submitPostRating(postId, s));
+        }
+      }
+
+      const heroWrap = document.getElementById("watchHeroWrap");
+      if (heroWrap && item.thumb_url) {
+        heroWrap.addEventListener("click", () => {
+          openLightbox(item.thumb_url, item.title || "Thumbnail preview");
+        });
+      }
+
+      document.getElementById("sharePostBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(getWatchUrl(item._key));
+          showToast("Post link copied! • Link එක copy වුණා");
+        } catch {
+          showToast("Copy failed");
+        }
+      });
+    }
+
+    function handleRoute() {
+      const rawHash = window.location.hash || "#home";
+      viewHome.classList.remove("active");
+      viewWatch.classList.remove("active");
+
+      if (rawHash.startsWith("#watch=")) {
+        welcomePopupOverlay.classList.remove("open");
+        const id = decodeURIComponent(rawHash.slice("#watch=".length));
+        const isNewVisit = activeWatchId !== id;
+        activeWatchId = id;
+        viewWatch.classList.add("active");
+        renderWatchView(id, isNewVisit);
+      } else {
+        watchRenderToken++;
+        activeWatchId = "";
+        postJustUnlocked = false;
+        scrollToSuggestedOnReturn = false;
+        unlockPopupDismissedForPost = "";
+        closeLightbox();
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        relatedSection.style.display = "none";
+        stepAwaitingReturn = createEmptyStepArray(false);
+        earlyReturnData = null;
+
+        document.title = "MediaVault — Instant Video Access";
+        viewHome.classList.add("active");
+        maybeShowWelcomePopup();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("hashchange", handleRoute);
+    document.getElementById("brandHomeBtn").addEventListener("click", () => {
+      welcomeDismissedInCurrentHomeSession = false;
+      navigateTo("#home");
+    });
+    navHomeBtn.addEventListener("click", () => {
+      welcomeDismissedInCurrentHomeSession = false;
+      navigateTo("#home");
+    });
+    document.getElementById("backFromWatchBtn").addEventListener("click", () => navigateTo("#home"));
+
+    function resetPagination() {
+      currentPage = 1;
+    }
+
+    function getPageNumbers(totalPages, activePage) {
+      if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+      }
+      if (activePage <= 4) {
+        return [1, 2, 3, 4, 5, "...", totalPages];
+      }
+      if (activePage >= totalPages - 3) {
+        return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+      }
+      return [1, "...", activePage - 1, activePage, activePage + 1, "...", totalPages];
+    }
+
+    function renderPagination(totalItems, totalPages) {
+      if (totalItems <= POSTS_PER_PAGE || totalPages <= 1) {
+        paginationWrap.classList.remove("show");
+        paginationBar.innerHTML = "";
+        return;
+      }
+
+      const startItem = (currentPage - 1) * POSTS_PER_PAGE + 1;
+      const endItem = Math.min(currentPage * POSTS_PER_PAGE, totalItems);
+      paginationMeta.textContent = `Page ${currentPage} of ${totalPages} • Showing ${startItem}–${endItem} of ${totalItems} posts`;
+
+      paginationBar.innerHTML = "";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "page-num-btn";
+      prevBtn.textContent = "‹";
+      prevBtn.title = "Previous Page";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderHomeGrid();
+          document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      paginationBar.appendChild(prevBtn);
+
+      const pageItems = getPageNumbers(totalPages, currentPage);
+      pageItems.forEach((p) => {
+        if (p === "...") {
+          const dots = document.createElement("span");
+          dots.className = "page-ellipsis";
+          dots.textContent = "...";
+          paginationBar.appendChild(dots);
+          return;
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `page-num-btn ${p === currentPage ? "active" : ""}`;
+        btn.textContent = String(p);
+        btn.addEventListener("click", () => {
+          if (currentPage !== p) {
+            currentPage = p;
+            renderHomeGrid();
+            document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+        paginationBar.appendChild(btn);
+      });
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "page-num-btn";
+      nextBtn.textContent = "›";
+      nextBtn.title = "Next Page";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderHomeGrid();
+          document.querySelector(".toolbar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      paginationBar.appendChild(nextBtn);
+
+      paginationWrap.classList.add("show");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        resetPagination();
+        renderHomeGrid();
+      });
+    });
+
+    function syncClearSearchBtn() {
+      clearSearchBtn.classList.toggle("visible", searchInput.value.length > 0);
+    }
+
+    searchInput.addEventListener("input", () => {
+      syncClearSearchBtn();
+      resetPagination();
+      renderHomeGrid();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      syncClearSearchBtn();
+      resetPagination();
+      renderHomeGrid();
+      searchInput.focus();
+    });
+
+    sortSelect.addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      resetPagination();
+      renderHomeGrid();
+    });
+
+    function renderHomeGrid() {
+      updateGlobalStats();
+      if (!hasLoadedOnce) {
+        renderSkeletonGrid();
+        return;
+      }
+
+      if (!isDbConfigured()) {
+        paginationWrap.classList.remove("show");
+        videoGrid.innerHTML = `<div class="empty-state">Firebase Database URL is not set yet. Add your <strong>DB_URL</strong> in the script configuration to load posts.</div>`;
+        return;
+      }
+
+      const q = searchInput.value.trim().toLowerCase();
+      const list = allVideos.filter((v) => {
+        const src = v.source || (v.telegram_file_id ? "group" : "bot");
+        let okTab = true;
+        if (currentFilter === "trending") {
+          okTab = isTrendingPost(v);
+        } else if (currentFilter === "group") {
+          okTab = src === "group";
+        }
+        const okSearch = !q || (v.title || "").toLowerCase().includes(q);
+        return okTab && okSearch;
+      });
+
+      if (currentSort === "oldest") {
+        list.sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+      } else if (currentSort === "most_views") {
+        list.sort((a, b) => Number(b.views || 0) - Number(a.views || 0));
+      } else if (currentSort === "most_unlocked") {
+        list.sort((a, b) => Number(b.unlocked || 0) - Number(a.unlocked || 0));
+      } else if (currentSort === "top_rated") {
+        list.sort((a, b) => {
+          const ra = getAverageRating(a);
+          const rb = getAverageRating(b);
+          if (rb.avg !== ra.avg) return rb.avg - ra.avg;
+          return rb.count - ra.count;
+        });
+      } else if (currentSort === "az") {
+        list.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+      } else {
+        list.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      }
+
+      videoGrid.innerHTML = "";
+
+      if (!list.length) {
+        paginationWrap.classList.remove("show");
+        videoGrid.innerHTML = `<div class="empty-state">No video posts found.</div>`;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(list.length / POSTS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+      const pageSlice = list.slice(startIndex, startIndex + POSTS_PER_PAGE);
+
+      pageSlice.forEach((item) => {
+        const dateText = item.created_at ? new Date(item.created_at * 1000).toLocaleDateString() : "";
+        const hotBadge = isTrendingPost(item) ? `<span class="trending-badge">🔥 Trending</span>` : "";
+        const ratingInfo = getAverageRating(item);
+
+        const card = document.createElement("article");
+        card.className = "post-card";
+        card.innerHTML = `
+          <div class="thumb-box">
+            ${hotBadge}
+            ${item.thumb_url
+              ? `<img src="${escapeHtml(item.thumb_url)}" alt="${escapeHtml(item.title || "Video")}" loading="lazy" />`
+              : `<div class="no-thumb">No Thumbnail Photo</div>`}
+            <span class="thumb-hover-cta">▶ Watch Video</span>
+          </div>
+          <div class="post-content">
+            <div>
+              <div class="post-top">
+                <span class="badge-group">Verified Post</span>
+                <span>${escapeHtml(dateText)}</span>
+              </div>
+              <div class="post-title">${escapeHtml(item.title || "Untitled Video")}</div>
+              <div class="post-metrics">
+                <span>🔒 <strong>${Number(item.unlocked || 0)}</strong> unlocked</span>
+                <span>•</span>
+                <span>👁 <strong>${Number(item.views || 0)}</strong> views</span>
+                ${ratingInfo.count > 0 ? `<span class="star-pill">⭐ ${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})</span>` : ""}
+                <span class="rate-pill">${getUnlockRateText(item)}</span>
+              </div>
+            </div>
+            <div class="post-footer">
+              <button class="btn-red watch-open-btn">▶ Watch Video</button>
+              <button class="btn-ghost copy-link-btn">Copy Link</button>
+            </div>
+          </div>
+        `;
+
+        const goWatch = () => navigateTo(`#watch=${encodeURIComponent(item._key)}`);
+        card.querySelector(".thumb-box").addEventListener("click", goWatch);
+        card.querySelector(".watch-open-btn").addEventListener("click", goWatch);
+        card.querySelector(".copy-link-btn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(getWatchUrl(item._key));
+            showToast("Video page link copied");
+          } catch {
+            showToast("Copy failed");
+          }
+        });
+
+        videoGrid.appendChild(card);
+      });
+
+      renderPagination(list.length, totalPages);
+    }
+
+    async function fetchVideos() {
+      if (!isDbConfigured()) {
+        hasLoadedOnce = true;
+        renderHomeGrid();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getCleanDbUrl()}/videos.json`);
+        const data = await res.json();
+        allVideos = data && typeof data === "object"
+          ? Object.entries(data).map(([key, val]) => ({ _key: key, ...val }))
+          : [];
+        hasLoadedOnce = true;
+        renderHomeGrid();
+        if (activeWatchId) {
+          renderRelatedPosts(activeWatchId, postJustUnlocked);
+          renderRatingWidget(activeWatchId);
+          if (!unlockModalContent.querySelector(".unlock-steps")) {
+            renderWatchView(activeWatchId, true);
+          }
+        }
+      } catch (err) {
+        hasLoadedOnce = true;
+        renderHomeGrid();
+        console.error("Fetch error:", err);
+      }
+    }
+
+    renderSkeletonGrid();
+    fetchVideos();
+    handleRoute();
+    setInterval(fetchVideos, 8000);
+  </script>
+</body>
+</html>
